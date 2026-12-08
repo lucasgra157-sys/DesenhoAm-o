@@ -1,0 +1,6 @@
+{
+  "name": "Estúdio Desenha Kids",
+  "description": "Aplicação educativa passo a passo para ensinar desenhos simples em layout Canal Kids 1920x1080 com música e exportação de vídeo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

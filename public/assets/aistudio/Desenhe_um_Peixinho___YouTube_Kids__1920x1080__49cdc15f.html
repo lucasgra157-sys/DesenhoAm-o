@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desenhe um Peixinho – YouTube Kids</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+:root{--bg:#e3f3fb;--ink:#1d4e7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a20;--ink:#e3f3fb}}
+:root[data-theme="dark"]{--bg:#1b1a20;--ink:#e3f3fb}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Fredoka,"Comic Sans MS",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px}
+canvas{width:min(96vw,1100px);height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:0 6px 24px #0004;background:#fff}
+.btns{display:flex;gap:12px;margin:14px 0 6px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;font-size:1.1rem;font-weight:700;border:2px solid #8fd0ef;background:#d9f1fc;color:#1d4e7a;border-radius:999px;padding:10px 22px;cursor:pointer}
+button.rec{background:#f07a1a;color:#fff;border-color:#1d6aa5}
+button:disabled{opacity:.5;cursor:default}
+#st{min-height:1.5em;text-align:center;max-width:900px}
+a{color:#f07a1a;font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<div class="btns"><button id="pl">▶ Assistir (com música)</button><button id="rc" class="rec">⏺ Gravar e exportar MP4</button></div>
+<div id="st">Vídeo de 70 segundos, 1920×1080. Mantenha esta aba aberta e visível durante a gravação.</div>
+<script>
+(function(){
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),DUR=70,FONT='Fredoka,"Comic Sans MS",sans-serif';
+function ov(x,y,rx,ry){return 'M'+(x-rx)+' '+y+'a'+rx+' '+ry+' 0 1 0 '+2*rx+' 0a'+rx+' '+ry+' 0 1 0 '+(-2*rx)+' 0'}
+var C={"BODY": "M50 270a130 90 0 1 0 260 0a130 90 0 1 0 -260 0", "TAIL": "M300 235C330 215 350 190 372 175C362 210 358 235 345 270C358 305 362 330 372 365C350 350 330 325 300 305", "TAILF": "M300 235C330 215 350 190 372 175C362 210 358 235 345 270C358 305 362 330 372 365C350 350 330 325 300 305Z", "TRIB": "M318 240C335 235 348 215 360 192M322 270H343M318 300C335 305 348 325 360 348", "TOP": "M160 181C172 158 200 138 232 132C228 152 232 175 238 190", "TOPF": "M160 181C172 158 200 138 232 132C228 152 232 175 238 190Z", "BOT": "M170 359C185 372 210 382 232 385C226 372 226 362 230 353", "BOTF": "M170 359C185 372 210 382 232 385C226 372 226 362 230 353Z", "EYE": "M82 255a30 30 0 1 0 60 0a30 30 0 1 0 -60 0", "PUP": "M88 257a20 20 0 1 0 40 0a20 20 0 1 0 -40 0", "HL": "M94 248a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M112.5 268a3.5 3.5 0 1 0 7.0 0a3.5 3.5 0 1 0 -7.0 0", "MOUTH": "M54 288Q64 298 78 292", "GILL": "M148 215C165 240 165 295 148 322", "SIDE": "M178 285C200 262 236 262 258 282C238 305 205 308 178 292Z", "SRIB": "M196 286C215 280 235 282 250 284", "SCALES": "M176 212q9 9 0 18M200 212q9 9 0 18M224 212q9 9 0 18M248 212q9 9 0 18M188 234q9 9 0 18M212 234q9 9 0 18M236 234q9 9 0 18M260 234q9 9 0 18M284 234q9 9 0 18M272 256q9 9 0 18M284 278q9 9 0 18M272 300q9 9 0 18M188 322q9 9 0 18M212 322q9 9 0 18M236 322q9 9 0 18"};
+var E=[
+[6,0,'fo',C.TAILF],[6,0,'fo',C.TOPF],[6,0,'fo',C.BOTF],[6,0,'fb',C.BODY],[6,0,'fs',C.SIDE],[6,0,'wf',C.EYE],
+[1,0,'l',C.BODY],
+[2,0,'l',C.TAIL],
+[3,0,'l',C.TOP],[3,0,'l',C.BOT],
+[4,0,'l',C.EYE],[4,0,'nz',C.PUP],[4,0,'wf',C.HL],
+[5,0,'l',C.MOUTH],[5,0,'l',C.GILL],[5,0,'l',C.SIDE],[5,0,'l3',C.SRIB],
+[6,0,'sc',C.SCALES],[6,0,'sc',C.TRIB]
+];
+var W={1:[5,12],2:[12,19],3:[19,27],4:[27,37],5:[37,46],6:[46,62]},HIDE={},cnt={1:0,2:0,3:0,4:0,5:0,6:0},tot={1:0,2:0,3:0,4:0,5:0,6:0};
+E.forEach(function(e){tot[e[0]]++});
+var tmp=document.createElementNS('http://www.w3.org/2000/svg','path');
+E.forEach(function(e){
+ var s=e[0],w=W[s],n=tot[s],k=cnt[s]++,slot=(w[1]-w[0]-2)/n;
+ e.p=new Path2D(e[3]);tmp.setAttribute('d',e[3]);e.len=tmp.getTotalLength()||1;
+ e.st=w[0]+.6+k*slot;e.du=Math.min(Math.max(1.2,slot*1.6),w[1]-e.st);
+});
+var CAP=[[0,5,"Olá, amiguinhos! Vamos desenhar um peixinho fofo?"],[5,12,"Passo 1: Desenhe um oval grandão para o corpo."],[12,19,"Passo 2: Agora o rabinho, como um leque com um cantinho no meio."],[19,27,"Passo 3: Faça as nadadeiras de cima e de baixo."],[27,37,"Passo 4: Hora do olhão! Um círculo grande, com uma bolinha preta e um brilhinho."],[37,46,"Passo 5: A boquinha sorridente, a guelra e a nadadeirinha da lateral."],[46,54,"Passo 6: Vamos fazer as escaminhas, bem pequenininhas..."],[54,62,"...e pintar de laranja, bem coloridinho! Quase pronto!"],[62,70,"Parabéns! Você desenhou um peixinho! ❤"]];
+var LAB=[["Oval do","corpo"],["Faça o","rabinho"],["Nadadeiras","de cima e baixo"],["Olhão","grande"],["Boca, guelra","e nadadeira"],["Escamas e","pintura"]];
+var COL={fo:'#ff7b00',fb:'#ff9d1a',fs:'#ff8a00',wf:'#ffffff',nz:'#111111'};
+var ST={l:['#111',4.5,1],l3:['#111',3,1],sc:['#d9650a',3,1]};
+function cl(x){return x<0?0:x>1?1:x}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function el(e,p,al,bw){
+ var k=e[2];ctx.save();
+ if(COL[k]){ctx.globalAlpha=al*p;ctx.fillStyle=COL[k];if(k==='cr'||k==='be')ctx.clip(OUTP);ctx.fill(e.p)}
+ else if(p>0){var s=ST[k];ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=s[0];
+  if(p<1)ctx.setLineDash([e.len*p,e.len*3]);
+  ctx.globalAlpha=al*s[2];ctx.lineWidth=s[1]*bw;ctx.stroke(e.p)}
+ ctx.restore();
+}
+function mini(n,x,y,s,al){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=al;
+ E.forEach(function(e){if(e[0]>n||(e[1]&&n>=e[1]))return;el(e,1,1,1.7)});ctx.restore();
+}
+var CONF=[];for(var i=0;i<46;i++)CONF.push([(i*137)%1020,(i*53)%700,.6+(i%5)*.15,['#ff7a9a','#ffd23f','#5ec8e5','#8bd96b','#c78bff'][i%5],i%2]);
+function render(t){
+ var g=ctx.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#e8f9ff');g.addColorStop(1,'#bfe8fb');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);
+ ctx.fillStyle='#d9f1fc80';for(var i=0;i<60;i++){ctx.beginPath();ctx.arc((i*331)%1920,(i*197)%1080,10+(i%4)*5,0,7);ctx.fill()}
+ ctx.textAlign='center';ctx.font='700 78px '+FONT;ctx.lineWidth=14;ctx.strokeStyle='#fff';ctx.lineJoin='round';
+ ctx.strokeText('Vamos Desenhar um Peixinho!',960,120);ctx.fillStyle='#f07a1a';ctx.fillText('Vamos Desenhar um Peixinho!',960,120);
+ var cur=0;for(var q=1;q<=6;q++)if(t>=W[q][0])cur=q;
+ ctx.save();ctx.shadowColor='#0003';ctx.shadowBlur=24;ctx.shadowOffsetY=8;ctx.fillStyle='#e8f9ff';rr(80,160,1020,780,36);ctx.fill();ctx.restore();
+ ctx.save();ctx.beginPath();rr(80,160,1020,780,36);ctx.clip();
+ var b=t>62?1+.03*Math.sin((t-62)*6):1,sc=2.4*b;
+ ctx.translate(590,555);ctx.scale(sc,sc);ctx.translate(-210,-258);
+ E.forEach(function(e){var p=cl((t-e.st)/e.du);if(p<=0)return;var al=1,h=HIDE[e[1]];if(e[1]&&t>h)al=1-cl((t-h)/1);if(al<=0)return;el(e,p,al,1)});
+ ctx.restore();
+ for(var k=1;k<=6;k++){
+  var y=160+(k-1)*133,reach=cur>=k,on=cur===k;
+  ctx.save();ctx.globalAlpha=reach?1:.45;ctx.fillStyle='#fff';rr(1160,y,680,125,26);ctx.fill();
+  ctx.lineWidth=on?8:4;ctx.strokeStyle=on?'#8fd0ef':'#cfe6f5';ctx.setLineDash([16,10]);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#ffc9d9';ctx.beginPath();ctx.arc(1224,y+62,32,0,7);ctx.fill();
+  ctx.fillStyle='#1d4e7a';ctx.font='700 40px '+FONT;ctx.fillText(k,1224,y+76);
+  ctx.textAlign='left';ctx.font='500 34px '+FONT;ctx.fillText(LAB[k-1][0],1276,y+55);ctx.fillText(LAB[k-1][1],1276,y+98);ctx.textAlign='center';
+  ctx.restore();
+  var ma=cl((t-W[k][1])/1);if(ma>0)mini(k,1686,y-31,.36,ma);
+ }
+ var c=CAP[CAP.length-1];for(var i=0;i<CAP.length;i++)if(t>=CAP[i][0]&&t<CAP[i][1]){c=CAP[i];break}
+ ctx.fillStyle='#e3f6ff';rr(80,960,1020,100,28);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#9fd6f0';ctx.stroke();
+ ctx.fillStyle='#1d4e7a';ctx.font='500 38px '+FONT;
+ var words=c[2].split(' '),lines=[],ln='';words.forEach(function(w){var q=ln?ln+' '+w:w;if(ctx.measureText(q).width>960&&ln){lines.push(ln);ln=w}else ln=q});lines.push(ln);
+ lines.forEach(function(s,i){ctx.fillText(s,590,(lines.length>1?1000:1025)+i*44)});
+ if(t>62){CONF.forEach(function(q){var yy=((q[1]+(t-62)*(150+q[2]*120))%900)+120;ctx.fillStyle=q[3];ctx.font='700 '+(34*q[2])+'px '+FONT;ctx.fillText(q[4]?'❤':'★',q[0]+90,yy)})}
+}
+function music(ac,out){
+ var m=ac.createGain();m.gain.setValueAtTime(.4,ac.currentTime);m.gain.setValueAtTime(.4,ac.currentTime+DUR-3);m.gain.linearRampToValueAtTime(0,ac.currentTime+DUR);m.connect(out);m.connect(ac.destination);
+ var beat=.62,t0=ac.currentTime+.1,CH=[[261.63,329.63,392],[196,246.94,293.66],[220,261.63,329.63],[174.61,220,261.63]],PE=[523.25,587.33,659.25,783.99,880],
+ ML=[0,2,3,2,4,3,2,1,2,3,4,3,2,0,1,0];
+ function note(f,t,v,d){var o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);o2.connect(g);g.connect(m);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+ for(var bar=0;bar*4*beat<DUR;bar++){var ch=CH[bar%4],bt=t0+bar*4*beat;
+  note(ch[0]/2,bt,.16,2.2);note(ch[0]/2,bt+2*beat,.1,1.2);
+  for(var i=0;i<8;i++)note(ch[[0,2,1,2,0,2,1,2][i]]*2,bt+i*beat/2,.07,.8);
+  for(var j=0;j<4;j++){var idx=ML[(bar%4)*4+j];note(PE[idx],bt+j*beat,.12,1.2)}}
+ return m;
+}
+var ac=null,raf=0,running=false,rec=null,chunks=[];
+function stopAll(){running=false;cancelAnimationFrame(raf);if(ac){try{ac.close()}catch(e){}ac=null}}
+function run(record){
+ if(running)return;
+ var st=document.getElementById('st');ac=new (window.AudioContext||window.webkitAudioContext)();
+ var dest=ac.createMediaStreamDestination();music(ac,dest);
+ var mime='';if(record){['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].some(function(m){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)){mime=m;return true}});
+  if(!mime){st.textContent='Seu navegador não suporta gravação de vídeo. Use o Chrome atualizado.';stopAll();return}
+  var s=cv.captureStream(30);dest.stream.getAudioTracks().forEach(function(tr){s.addTrack(tr)});
+  chunks=[];rec=new MediaRecorder(s,{mimeType:mime,videoBitsPerSecond:8000000});
+  rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  rec.onstop=function(){finish(new Blob(chunks,{type:mime.split(';')[0]}),mime.indexOf('mp4')>=0?'mp4':'webm')};rec.start(500)}
+ running=true;setBtn(true);var t0=performance.now();
+ (function loop(){var t=(performance.now()-t0)/1000;if(t>=DUR){render(DUR-.01);running=false;setBtn(false);
+   if(record){setTimeout(function(){rec.stop();stopAll()},600)}else stopAll();return}
+  render(t);if(record)st.textContent='Gravando… '+Math.round(t)+' / '+DUR+' s';raf=requestAnimationFrame(loop)})();
+}
+function setBtn(b){document.getElementById('pl').disabled=b;document.getElementById('rc').disabled=b}
+function finish(blob,ext){
+ var st=document.getElementById('st'),name='desenhe-um-peixinho.'+ext;
+ st.textContent='Pronto! Gerando '+name+(ext==='webm'?' (seu navegador gravou em WebM, não MP4)':'')+'…';
+ var url=URL.createObjectURL(blob);
+ function fallback(){st.innerHTML='Vídeo pronto: <a href="'+url+'" download="'+name+'">baixar '+name+'</a>'}
+ try{ if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d)return fallback();d.save({filename:name,data:blob}).then(function(){st.textContent='Vídeo salvo: '+name+' ✔'}).catch(function(){st.textContent='O download foi cancelado. Clique em “Gravar” para tentar de novo.'})})}else fallback()}catch(e){fallback()}
+}
+document.getElementById('pl').onclick=function(){run(false)};
+document.getElementById('rc').onclick=function(){run(true)};
+(document.fonts&&document.fonts.load?document.fonts.load('700 40px Fredoka').catch(function(){}):Promise.resolve()).then(function(){render(61)});
+})();
+</script>
+</body>
+</html>
