@@ -18,50 +18,84 @@ export const DrawingSelector: React.FC<DrawingSelectorProps> = ({
   }, [drawings]);
 
   const [activeCategory, setActiveCategory] = useState<string>('Todos');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const filteredDrawings = useMemo(() => {
-    if (activeCategory === 'Todos') return drawings;
-    return drawings.filter((d) => d.category === activeCategory);
-  }, [drawings, activeCategory]);
+    const q = searchQuery
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    return drawings.filter((d) => {
+      if (activeCategory !== 'Todos' && d.category !== activeCategory) return false;
+      if (!q) return true;
+      const haystack = `${d.name} ${d.category} ${d.title}`
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      return haystack.includes(q);
+    });
+  }, [drawings, activeCategory, searchQuery]);
 
   return (
     <section id="galeria" className="mt-10 pt-8 border-t border-slate-200">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
         <div>
           <h2 className="font-display text-2xl font-bold text-slate-900">
-            Galeria de Desenhos Passo a Passo
+            Galeria de Desenhos Passo a Passo ({drawings.length})
           </h2>
           <p className="text-sm text-slate-600 mt-1">
             Escolha um personagem para assistir, praticar ou gravar em Full HD 1920×1080 para o seu canal.
           </p>
         </div>
 
-        <div
-          className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto"
-          role="tablist"
-          aria-label="Filtrar desenhos por categoria"
-        >
-          {categories.map((cat) => {
-            const active = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+        <div className="w-full lg:w-72">
+          <label htmlFor="buscar-desenho" className="sr-only">
+            Buscar desenho
+          </label>
+          <input
+            id="buscar-desenho"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Buscar desenho (ex: capivara, pipa)..."
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
+          />
         </div>
       </div>
+
+      <div
+        className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl mb-6"
+        role="tablist"
+        aria-label="Filtrar desenhos por categoria"
+      >
+        {categories.map((cat) => {
+          const active = activeCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                active
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+
+      {filteredDrawings.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 mb-6">
+          Nenhum desenho encontrado para "{searchQuery}". Tente limpar a busca ou escolher outra categoria.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {filteredDrawings.map((drawing) => {
