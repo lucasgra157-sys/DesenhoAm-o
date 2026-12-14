@@ -21,21 +21,37 @@ function normalizeTag(raw: string): string {
     .trim();
 }
 
+function getIndefiniteArticle(name: string): string {
+  const lower = name.toLowerCase().trim();
+  const feminineIds = [
+    'borboleta', 'tartaruga', 'joaninha', 'árvore', 'rena', 'abelhinha', 'bruxinha',
+    'capivara', 'onça', 'galinha', 'ovelha', 'arara', 'bailarina', 'carinha',
+    'sanfona', 'pipa', 'bolhas', 'maçã', 'banana', 'melancia', 'cenoura',
+    'mochila', 'caneca', 'roda-gigante', 'baleia', 'sereia', 'escavadeira',
+    'coxinha', 'peteca', 'estrela', 'páscoa', 'festa junina',
+  ];
+  if (feminineIds.some((prefix) => lower.startsWith(prefix))) {
+    return 'uma';
+  }
+  return 'um';
+}
+
 export function generateKidsSeoPackage(
   project: DrawingProject,
   channelHandle: string
 ): SeoPackage {
   const name = project.name;
   const lowerName = name.toLowerCase();
+  const article = getIndefiniteArticle(name);
   const cleanHandle = channelHandle.trim() || '@DesenhaKids';
   const categoryLower = project.category.toLowerCase();
 
   const titleSuggestions = [
-    `Como Desenhar um ${name} Passo a Passo | Desenho Fácil para Crianças`,
-    `Desenhe um ${name} em 6 Passos Simples! (Aula de Desenho Infantil)`,
+    `Como Desenhar ${article} ${name} Passo a Passo | Desenho Fácil para Crianças`,
+    `Desenhe ${article} ${name} em 6 Passos Simples! (Aula de Desenho Infantil)`,
     `Como Desenhar ${name} Bem Fácil e Fofo – Passo a Passo Completo`,
-    `Aprenda a Desenhar um ${name} Colorido | Canal Kids Passo a Passo`,
-    `Desenho Fácil: Como Fazer um ${name} para Crianças (Muito Fácil!)`,
+    `Aprenda a Desenhar ${article} ${name} Colorido | Canal Kids Passo a Passo`,
+    `Desenho Fácil: Como Fazer ${article} ${name} para Crianças (Muito Fácil!)`,
   ];
 
   const stepChapters = ([1, 2, 3, 4, 5, 6] as StepNumber[])
@@ -56,7 +72,7 @@ export function generateKidsSeoPackage(
     '#DesenhoFacil',
   ];
 
-  const description = `Olá, amiguinhos! 🎨✨ No vídeo de hoje do ${cleanHandle}, vamos aprender juntos como desenhar um ${lowerName} super fofo, bem fácil e passo a passo!
+  const description = `Olá, amiguinhos! 🎨✨ No vídeo de hoje do ${cleanHandle}, vamos aprender juntos como desenhar ${article} ${lowerName} super legal, bem fácil e passo a passo!
 
 Pegue seu papel, lápis, borracha e lápis de cor ou canetinhas para desenhar junto com a gente!
 

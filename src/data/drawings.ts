@@ -3,6 +3,10 @@ import { FAUNA_FARM_BIRDS_DRAWINGS } from './extraDrawingsFaunaFarmBirds';
 import { PROFESSIONS_EMOTIONS_DRAWINGS } from './extraDrawingsProfessionsEmotions';
 import { MUSIC_PLAY_FOOD_DRAWINGS } from './extraDrawingsMusicPlayFood';
 import { OBJECTS_PLACES_SPACE_DRAWINGS } from './extraDrawingsObjectsPlacesSpace';
+import { SEA_DINOS_DRAWINGS } from './extraDrawingsSeaDinos';
+import { TRANSPORT_FOOD_TOYS_DRAWINGS } from './extraDrawingsTransportFoodToys';
+import { WORLD_ANIMALS_DATES_DRAWINGS } from './extraDrawingsWorldAnimalsDates';
+import { SHAPES_DRAWINGS } from './extraDrawingsShapes';
 
 function oval(cx: number, cy: number, rx: number, ry: number): string {
   return `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
@@ -2662,4 +2666,8 @@ export const DRAWINGS: DrawingProject[] = [
   ...PROFESSIONS_EMOTIONS_DRAWINGS,
   ...MUSIC_PLAY_FOOD_DRAWINGS,
   ...OBJECTS_PLACES_SPACE_DRAWINGS,
+  ...SEA_DINOS_DRAWINGS,
+  ...TRANSPORT_FOOD_TOYS_DRAWINGS,
+  ...WORLD_ANIMALS_DATES_DRAWINGS,
+  ...SHAPES_DRAWINGS,
 ];
